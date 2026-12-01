@@ -140,7 +140,7 @@ func (m *model) unloadDocument() []tea.Cmd {
 func newModel(cfg Config, content string) tea.Model {
 	common := commonModel{
 		cfg:    cfg,
-		styles: newStyles(true),
+		styles: newStyles(true, cfg.Colors),
 	}
 	if cfg.Images {
 		switch cfg.ImageProtocol {
@@ -233,7 +233,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	switch msg := msg.(type) {
 	case tea.BackgroundColorMsg:
-		m.common.styles = newStyles(msg.IsDark())
+		m.common.styles = newStyles(msg.IsDark(), m.common.cfg.Colors)
 		m.stash.stylePaginators(m.common.styles)
 	case tea.KeyPressMsg:
 		switch msg.String() {

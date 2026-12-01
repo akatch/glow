@@ -14,7 +14,7 @@ func TestGlamourRenderTextSizing(t *testing.T) {
 			GlamourStyle:    "dark",
 			GlamourMaxWidth: 80,
 		},
-		styles: newStyles(true),
+		styles: newStyles(true, Colors{}),
 		width:  80,
 		height: 24,
 	}

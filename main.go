@@ -2,6 +2,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -11,6 +12,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -169,6 +172,47 @@ func validateStyle(style string) error {
 		} else if err != nil {
 			return fmt.Errorf("unable to stat file: %w", err)
 		}
+	}
+	return nil
+}
+
+// uiColorsFromStyle reads TUI color overrides from the "glow" key of a custom
+// JSON style. Built-in styles have none. Glamour ignores the key.
+func uiColorsFromStyle(style string) (ui.Colors, error) {
+	if style == "auto" || styles.DefaultStyles[style] != nil {
+		return ui.Colors{}, nil
+	}
+	jsonBytes, err := os.ReadFile(style) //nolint:gosec
+	if err != nil {
+		return ui.Colors{}, fmt.Errorf("unable to read style file: %w", err)
+	}
+	var s struct {
+		Glow ui.Colors `json:"glow"`
+	}
+	if err := json.Unmarshal(jsonBytes, &s); err != nil {
+		return ui.Colors{}, fmt.Errorf("unable to parse style file: %w", err)
+	}
+	return s.Glow, nil
+}
+
+var hexColorRe = regexp.MustCompile(`^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$`)
+
+// validateColors checks that each color override is empty, a hex color, or an
+// ANSI color number.
+func validateColors(c ui.Colors) error {
+	for key, v := range map[string]string{
+		"glow.accent":          c.Accent,
+		"glow.accent_dim":      c.AccentDim,
+		"glow.accent_dull":     c.AccentDull,
+		"glow.accent_dim_dull": c.AccentDimDull,
+	} {
+		if v == "" || hexColorRe.MatchString(v) {
+			continue
+		}
+		if n, err := strconv.Atoi(v); err == nil && n >= 0 && n <= 255 {
+			continue
+		}
+		return fmt.Errorf("invalid color for %s: %q (use #rrggbb, #rgb, or 0-255)", key, v)
 	}
 	return nil
 }
@@ -415,6 +459,13 @@ func runTUI(path string, content string) error {
 	cfg.ImageMaxRows = viper.GetInt("imageMaxRows")
 	// The env var is read by env.ParseAs, the config file by Viper.
 	cfg.LoadRemoteImages = cfg.LoadRemoteImages || viper.GetBool("loadRemoteImages")
+	cfg.Colors, err = uiColorsFromStyle(cfg.GlamourStyle)
+	if err != nil {
+		return err
+	}
+	if err := validateColors(cfg.Colors); err != nil {
+		return err
+	}
 
 	// Run Bubble Tea program
 	prog, cleanup := ui.NewProgram(cfg, content)

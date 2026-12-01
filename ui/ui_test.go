@@ -297,7 +297,7 @@ func TestGlamourRenderRemoteImages(t *testing.T) {
 	newPager := func(loadRemoteImages bool) pagerModel {
 		common := &commonModel{
 			cfg:           Config{GlamourEnabled: true, Images: true, LoadRemoteImages: loadRemoteImages, GlamourStyle: "dark"},
-			styles:        newStyles(true),
+			styles:        newStyles(true, Colors{}),
 			imageProtocol: ansi.ImageProtocolKitty,
 		}
 		m := newPagerModel(common)
@@ -402,7 +402,7 @@ func TestPagerLoadRemoteImages(t *testing.T) {
 // images as loading, and only displays the results of the current fetching
 // pass.
 func TestPagerRemoteImagesLoading(t *testing.T) {
-	common := commonModel{cfg: Config{GlamourEnabled: true}, styles: newStyles(true), width: 80, height: 24}
+	common := commonModel{cfg: Config{GlamourEnabled: true}, styles: newStyles(true, Colors{}), width: 80, height: 24}
 	m := newPagerModel(&common)
 	m.setSize(80, 24)
 	m.currentDocument = markdown{Note: "test.md", Body: "![](https://example.com/img.png)"}
@@ -452,7 +452,7 @@ func TestPagerRemoteImagesLoading(t *testing.T) {
 // back to the stash.
 func TestViewsFillScreen(t *testing.T) {
 	const height = 24
-	common := commonModel{cfg: Config{GlamourEnabled: true}, styles: newStyles(true), width: 80, height: height}
+	common := commonModel{cfg: Config{GlamourEnabled: true}, styles: newStyles(true, Colors{}), width: 80, height: height}
 
 	check := func(name, view string) {
 		t.Helper()
@@ -485,7 +485,7 @@ func TestViewsFillScreen(t *testing.T) {
 // loading indicator and reports the error, rather than leaving the indicator
 // in the status bar forever.
 func TestPagerRemoteImagesLoadError(t *testing.T) {
-	common := commonModel{cfg: Config{GlamourEnabled: true}, styles: newStyles(true), width: 80, height: 24}
+	common := commonModel{cfg: Config{GlamourEnabled: true}, styles: newStyles(true, Colors{}), width: 80, height: 24}
 	m := newPagerModel(&common)
 	m.setSize(80, 24)
 	m.currentDocument = markdown{Note: "test.md", Body: "![](https://example.com/img.png)"}
@@ -704,7 +704,7 @@ func TestPagerKittyBadges(t *testing.T) {
 		Images:          true,
 		ImageProtocol:   "kitty",
 	}
-	common := commonModel{cfg: cfg, styles: newStyles(true), width: 80, height: 24}
+	common := commonModel{cfg: cfg, styles: newStyles(true, Colors{}), width: 80, height: 24}
 	common.imageProtocol = ansi.ImageProtocolKittyPlaceholders
 	pager := newPagerModel(&common)
 	pager.setSize(80, 24)
@@ -762,7 +762,7 @@ func TestPagerResizeKeepsImages(t *testing.T) {
 	_ = f.Close()
 	body := "# Hello\n\n![big](big.png)\n"
 
-	common := commonModel{cfg: Config{GlamourEnabled: true, GlamourStyle: "dark", Images: true}, styles: newStyles(true), width: 80, height: 24}
+	common := commonModel{cfg: Config{GlamourEnabled: true, GlamourStyle: "dark", Images: true}, styles: newStyles(true, Colors{}), width: 80, height: 24}
 	common.imageProtocol = ansi.ImageProtocolKittyPlaceholders
 	m := newPagerModel(&common)
 	m.setSize(80, 24)

@@ -206,6 +206,21 @@ Alternatively you can also supply a custom JSON stylesheet:
 glow -s mystyle.json
 ```
 
+A custom stylesheet can also set the TUI's accent colors with a top-level
+`glow` key. Each value is a hex color or an ANSI color number; unset values
+keep the defaults.
+
+```json
+{
+  "glow": {
+    "accent": "#00af00",
+    "accent_dim": "#008700",
+    "accent_dull": "#00875f",
+    "accent_dim_dull": "#005f00"
+  }
+}
+```
+
 For additional usage details see:
 
 ```bash

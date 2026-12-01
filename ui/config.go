@@ -28,9 +28,26 @@ type Config struct {
 	// loaded.
 	LoadRemoteImages bool `env:"GLOW_LOAD_REMOTE_IMAGES" envDefault:"false"`
 
+	// Colors overrides the TUI's accent colors.
+	Colors Colors
+
 	// Working directory or file path
 	Path string
 
 	// For debugging the UI
 	GlamourEnabled bool `env:"GLOW_ENABLE_GLAMOUR" envDefault:"true"`
+}
+
+// Colors overrides the TUI's accent colors. It is read from the "glow" key of
+// a custom JSON style. Each value is a hex color ("#00af00") or an ANSI color
+// number ("34"). Empty values keep the default light and dark variants.
+type Colors struct {
+	// Selected item title, icon and cursor; logo background.
+	Accent string `json:"accent"`
+	// Selected item date.
+	AccentDim string `json:"accent_dim"`
+	// Selected item gutter and separators.
+	AccentDull string `json:"accent_dull"`
+	// Selected item "edited by" text.
+	AccentDimDull string `json:"accent_dim_dull"`
 }

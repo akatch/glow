@@ -53,8 +53,9 @@ type Styles struct {
 	stashInputPromptStyle lipgloss.Style
 }
 
-// newStyles builds all styles for the given terminal background.
-func newStyles(isDark bool) Styles {
+// newStyles builds all styles for the given terminal background, applying any
+// user color overrides.
+func newStyles(isDark bool, colors Colors) Styles {
 	s := Styles{lightDark: lipgloss.LightDark(isDark)}
 
 	// Colors
@@ -66,10 +67,10 @@ func newStyles(isDark bool) Styles {
 	dimBrightGray := s.adaptive("#C2B8C2", "#4D4D4D")
 	cream := s.adaptive("#FFFDF5", "#FFFDF5")
 	yellowGreen := s.adaptive("#04B575", "#ECFD65")
-	s.fuchsia = s.adaptive("#EE6FF8", "#EE6FF8")
-	dimFuchsia := s.adaptive("#F1A8FF", "#99519E")
-	dullFuchsia := s.adaptive("#F793FF", "#AD58B4")
-	dimDullFuchsia := s.adaptive("#F6C9FF", "#7B4380")
+	s.fuchsia = override(colors.Accent, s.adaptive("#EE6FF8", "#EE6FF8"))
+	dimFuchsia := override(colors.AccentDim, s.adaptive("#F1A8FF", "#99519E"))
+	dullFuchsia := override(colors.AccentDull, s.adaptive("#F793FF", "#AD58B4"))
+	dimDullFuchsia := override(colors.AccentDimDull, s.adaptive("#F6C9FF", "#7B4380"))
 	green := lipgloss.Color("#04B575")
 	red := s.adaptive("#FF4672", "#ED567A")
 	semiDimGreen := s.adaptive("#35D79C", "#036B46")
@@ -170,4 +171,12 @@ func newStyles(isDark bool) Styles {
 // adaptive returns a color appropriate for the current terminal background.
 func (s Styles) adaptive(light, dark string) color.Color {
 	return s.lightDark(lipgloss.Color(light), lipgloss.Color(dark))
+}
+
+// override returns the user-supplied color c, or def if c is empty.
+func override(c string, def color.Color) color.Color {
+	if c == "" {
+		return def
+	}
+	return lipgloss.Color(c)
 }
